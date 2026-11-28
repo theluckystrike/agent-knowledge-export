@@ -1,0 +1,25 @@
+{
+	"id": "agent-knowledge-export",
+	"name": "Agent Knowledge Export",
+	"version": "1.0.0",
+	"changes": [],
+	"tip": "Run Open knowledge exporter from the command palette or left ribbon to bundle any folder, tag, or MOC note into a clean Markdown knowledge pack.",
+	"thanks": "Hi, I am Michael, a solo developer in Poland. Agent Knowledge Export is one of over 170 small plugins that I make. Thank you for using it to prepare clean AI knowledge packs from your notes.",
+	"related": [
+		{
+			"id": "mcp-context-packer",
+			"name": "MCP Context Packer",
+			"blurb": "Pack the active note and its linked graph into token-budgeted AI prompts."
+		},
+		{
+			"id": "agent-rules",
+			"name": "Agent Rules",
+			"blurb": "Keep agent instruction files in sync across your vault."
+		},
+		{
+			"id": "context-secret-scrubber",
+			"name": "Context Secret Scrubber",
+			"blurb": "Scrub API keys and secrets from notes before sharing with AI tools."
+		}
+	]
+}

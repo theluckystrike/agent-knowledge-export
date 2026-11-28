@@ -1,0 +1,697 @@
+{
+ "slug": "agent-knowledge-export",
+ "module": "products/agent-knowledge-export/src/engine.ts",
+ "function": "compileKnowledgePack",
+ "cases": [
+  {
+   "name": "folder selection includes subfolders and emits Markdown TOC and YAML header",
+   "args": [
+    {
+     "notes": [
+      {
+       "path": "AI/Overview.md",
+       "basename": "Overview",
+       "folder": "AI",
+       "content": "---\ntags: [ai]\n---\nOverview body."
+      },
+      {
+       "path": "AI/Sub/Agents.md",
+       "basename": "Agents",
+       "folder": "AI/Sub",
+       "content": "Agents details."
+      },
+      {
+       "path": "Other/Ignore.md",
+       "basename": "Ignore",
+       "folder": "Other",
+       "content": "Not included."
+      }
+     ],
+     "sourceMode": "folder",
+     "sourceValue": "AI",
+     "includeSubfolders": true,
+     "format": "markdown",
+     "isPro": false
+    }
+   ],
+   "expected": {
+    "includedPaths": [
+     "AI/Overview.md",
+     "AI/Sub/Agents.md"
+    ],
+    "fileCount": 1,
+    "outputContains": [
+     "pack_format: markdown",
+     "## Table of Contents",
+     "[AI/Overview.md]",
+     "## AI/Sub/Agents.md"
+    ],
+    "outputNotContains": [
+     "Other/Ignore.md"
+    ]
+   }
+  },
+  {
+   "name": "folder selection without subfolders excludes nested directories",
+   "args": [
+    {
+     "notes": [
+      {
+       "path": "AI/Overview.md",
+       "basename": "Overview",
+       "folder": "AI",
+       "content": "Top note."
+      },
+      {
+       "path": "AI/Sub/Agents.md",
+       "basename": "Agents",
+       "folder": "AI/Sub",
+       "content": "Nested note."
+      }
+     ],
+     "sourceMode": "folder",
+     "sourceValue": "AI",
+     "includeSubfolders": false,
+     "format": "markdown",
+     "isPro": false
+    }
+   ],
+   "expected": {
+    "includedPaths": [
+     "AI/Overview.md"
+    ],
+    "fileCount": 1,
+    "outputNotContains": [
+     "AI/Sub/Agents.md"
+    ]
+   }
+  },
+  {
+   "name": "tag selection matches frontmatter and inline tags case-insensitively",
+   "args": [
+    {
+     "notes": [
+      {
+       "path": "Notes/A.md",
+       "basename": "A",
+       "folder": "Notes",
+       "content": "---\ntags: [Agentic, Memory]\n---\nBody A."
+      },
+      {
+       "path": "Notes/B.md",
+       "basename": "B",
+       "folder": "Notes",
+       "content": "Inline #agentic/v2 note."
+      },
+      {
+       "path": "Notes/C.md",
+       "basename": "C",
+       "folder": "Notes",
+       "content": "Code only `#agentic` here."
+      }
+     ],
+     "sourceMode": "tag",
+     "sourceValue": "#agentic",
+     "format": "markdown",
+     "isPro": false
+    }
+   ],
+   "expected": {
+    "includedPaths": [
+     "Notes/A.md",
+     "Notes/B.md"
+    ],
+    "outputNotContains": [
+     "Notes/C.md"
+    ]
+   }
+  },
+  {
+   "name": "MOC selection orders root note first followed by outgoing wikilinks with aliases and headings",
+   "args": [
+    {
+     "notes": [
+      {
+       "path": "MOC.md",
+       "basename": "MOC",
+       "folder": "",
+       "content": "Start with [[Beta|Beta Guide]] then [[Alpha#Intro]]."
+      },
+      {
+       "path": "Alpha.md",
+       "basename": "Alpha",
+       "folder": "",
+       "content": "Alpha content."
+      },
+      {
+       "path": "Beta.md",
+       "basename": "Beta",
+       "folder": "",
+       "content": "Beta content."
+      },
+      {
+       "path": "Gamma.md",
+       "basename": "Gamma",
+       "folder": "",
+       "content": "Unlinked."
+      }
+     ],
+     "sourceMode": "moc",
+     "sourceValue": "MOC.md",
+     "format": "markdown",
+     "isPro": false
+    }
+   ],
+   "expected": {
+    "includedPaths": [
+     "MOC.md",
+     "Beta.md",
+     "Alpha.md"
+    ],
+    "outputNotContains": [
+     "Gamma.md"
+    ]
+   }
+  },
+  {
+   "name": "1-hop wikilink inlining skips fenced code blocks and inline code",
+   "args": [
+    {
+     "notes": [
+      {
+       "path": "Docs/Main.md",
+       "basename": "Main",
+       "folder": "Docs",
+       "content": "Real link: [[Docs/Real]].\n\n```md\n[[Docs/InFence]]\n```\n\nInline `[[Docs/InInline]]` ignored."
+      },
+      {
+       "path": "Docs/Real.md",
+       "basename": "Real",
+       "folder": "Docs",
+       "content": "Real body text."
+      },
+      {
+       "path": "Docs/InFence.md",
+       "basename": "InFence",
+       "folder": "Docs",
+       "content": "Fence body text."
+      },
+      {
+       "path": "Docs/InInline.md",
+       "basename": "InInline",
+       "folder": "Docs",
+       "content": "Inline body text."
+      }
+     ],
+     "sourceMode": "folder",
+     "sourceValue": "Docs",
+     "includeSubfolders": false,
+     "format": "markdown",
+     "inlineOneHopLinks": true,
+     "isPro": false
+    }
+   ],
+   "expected": {
+    "inlinedCount": 1,
+    "outputContains": [
+     "Inlined 1-hop link: Docs/Real.md",
+     "Real body text."
+    ],
+    "outputNotContains": [
+     "Inlined 1-hop link: Docs/InFence.md",
+     "Inlined 1-hop link: Docs/InInline.md"
+    ]
+   }
+  },
+  {
+   "name": "1-hop wikilink inlining skips tilde code fences",
+   "args": [
+    {
+     "notes": [
+      {
+       "path": "Root.md",
+       "basename": "Root",
+       "folder": "",
+       "content": "~~~\n[[Hidden]]\n~~~\nSee [[Visible]]."
+      },
+      {
+       "path": "Hidden.md",
+       "basename": "Hidden",
+       "folder": "",
+       "content": "Hidden text."
+      },
+      {
+       "path": "Visible.md",
+       "basename": "Visible",
+       "folder": "",
+       "content": "Visible text."
+      }
+     ],
+     "sourceMode": "moc",
+     "sourceValue": "Root.md",
+     "format": "markdown",
+     "inlineOneHopLinks": true,
+     "isPro": false
+    }
+   ],
+   "expected": {
+    "includedPaths": [
+     "Root.md",
+     "Visible.md"
+    ],
+    "inlinedCount": 1,
+    "outputContains": [
+     "Inlined 1-hop link: Visible.md"
+    ],
+    "outputNotContains": [
+     "Inlined 1-hop link: Hidden.md"
+    ]
+   }
+  },
+  {
+   "name": "1-hop wikilink inlining guards against circular and self links",
+   "args": [
+    {
+     "notes": [
+      {
+       "path": "A.md",
+       "basename": "A",
+       "folder": "",
+       "content": "Self [[A]] and cycle [[B]]."
+      },
+      {
+       "path": "B.md",
+       "basename": "B",
+       "folder": "",
+       "content": "Back to [[A]]."
+      }
+     ],
+     "sourceMode": "folder",
+     "sourceValue": "",
+     "format": "markdown",
+     "inlineOneHopLinks": true,
+     "isPro": false
+    }
+   ],
+   "expected": {
+    "includedPaths": [
+     "A.md",
+     "B.md"
+    ],
+    "inlinedCount": 2,
+    "outputContains": [
+     "Inlined 1-hop link: B.md",
+     "Inlined 1-hop link: A.md"
+    ]
+   }
+  },
+  {
+   "name": "stripping YAML frontmatter handles CRLF line endings cleanly",
+   "args": [
+    {
+     "notes": [
+      {
+       "path": "Win.md",
+       "basename": "Win",
+       "folder": "",
+       "content": "---\r\ntitle: Win\r\n---\r\nHello CRLF world.\r\n"
+      }
+     ],
+     "sourceMode": "folder",
+     "sourceValue": "",
+     "format": "markdown",
+     "includeFrontmatter": false,
+     "isPro": false
+    }
+   ],
+   "expected": {
+    "includedPaths": [
+     "Win.md"
+    ],
+    "outputContains": [
+     "Hello CRLF world."
+    ],
+    "outputNotContains": [
+     "title: Win",
+     "\r\n"
+    ]
+   }
+  },
+  {
+   "name": "free user requesting Anthropic XML returns requiresProReason",
+   "args": [
+    {
+     "notes": [
+      {
+       "path": "A.md",
+       "basename": "A",
+       "folder": "",
+       "content": "Hello."
+      }
+     ],
+     "sourceMode": "folder",
+     "sourceValue": "",
+     "format": "anthropic-xml",
+     "isPro": false
+    }
+   ],
+   "expected": {
+    "requiresProReason": "Multi-target AI format (anthropic-xml) requires Pro."
+   }
+  },
+  {
+   "name": "free user requesting NotebookLM split returns requiresProReason",
+   "args": [
+    {
+     "notes": [
+      {
+       "path": "A.md",
+       "basename": "A",
+       "folder": "",
+       "content": "Hello."
+      }
+     ],
+     "sourceMode": "folder",
+     "sourceValue": "",
+     "format": "notebooklm-split",
+     "isPro": false
+    }
+   ],
+   "expected": {
+    "requiresProReason": "Multi-target AI format (notebooklm-split) requires Pro."
+   }
+  },
+  {
+   "name": "free user requesting OpenAI JSONL returns requiresProReason",
+   "args": [
+    {
+     "notes": [
+      {
+       "path": "A.md",
+       "basename": "A",
+       "folder": "",
+       "content": "Hello."
+      }
+     ],
+     "sourceMode": "folder",
+     "sourceValue": "",
+     "format": "openai-jsonl",
+     "isPro": false
+    }
+   ],
+   "expected": {
+    "requiresProReason": "Multi-target AI format (openai-jsonl) requires Pro."
+   }
+  },
+  {
+   "name": "free user requesting secret scrubbing returns requiresProReason",
+   "args": [
+    {
+     "notes": [
+      {
+       "path": "A.md",
+       "basename": "A",
+       "folder": "",
+       "content": "Hello."
+      }
+     ],
+     "sourceMode": "folder",
+     "sourceValue": "",
+     "format": "markdown",
+     "scrubSecrets": true,
+     "isPro": false
+    }
+   ],
+   "expected": {
+    "requiresProReason": "Secret and PII scrubbing before export requires Pro."
+   }
+  },
+  {
+   "name": "free user requesting manifest export returns requiresProReason",
+   "args": [
+    {
+     "notes": [
+      {
+       "path": "A.md",
+       "basename": "A",
+       "folder": "",
+       "content": "Hello."
+      }
+     ],
+     "sourceMode": "folder",
+     "sourceValue": "",
+     "format": "markdown",
+     "includeManifest": true,
+     "isPro": false
+    }
+   ],
+   "expected": {
+    "requiresProReason": "Deterministic SHA-256 manifest export requires Pro."
+   }
+  },
+  {
+   "name": "Pro Anthropic XML emits documents wrapper and escapes special characters",
+   "args": [
+    {
+     "notes": [
+      {
+       "path": "Specs/A & B.md",
+       "basename": "A & B",
+       "folder": "Specs",
+       "content": "Use <tag attr=\"1\"> & 'quote'."
+      }
+     ],
+     "sourceMode": "folder",
+     "sourceValue": "Specs",
+     "format": "anthropic-xml",
+     "isPro": true
+    }
+   ],
+   "expected": {
+    "includedPaths": [
+     "Specs/A & B.md"
+    ],
+    "fileCount": 1,
+    "outputContains": [
+     "<documents ",
+     "<document index=\"1\">",
+     "<source>Specs/A &amp; B.md</source>",
+     "&lt;tag attr=&quot;1&quot;&gt; &amp; &apos;quote&apos;.",
+     "</documents>"
+    ]
+   }
+  },
+  {
+   "name": "Pro NotebookLM split chunks notes into multiple numbered parts under word ceiling",
+   "args": [
+    {
+     "notes": [
+      {
+       "path": "Book/01.md",
+       "basename": "01",
+       "folder": "Book",
+       "content": "alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi rho sigma tau upsilon phi chi psi omega alpha beta gamma delta epsilon zeta"
+      },
+      {
+       "path": "Book/02.md",
+       "basename": "02",
+       "folder": "Book",
+       "content": "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twentyone twentytwo twentythree twentyfour twentyfive twentysix twentyseven twentyeight twentynine thirty"
+      }
+     ],
+     "sourceMode": "folder",
+     "sourceValue": "Book",
+     "format": "notebooklm-split",
+     "maxWordsPerPart": 50,
+     "maxTokensPerPart": 500,
+     "isPro": true
+    }
+   ],
+   "expected": {
+    "includedPaths": [
+     "Book/01.md",
+     "Book/02.md"
+    ],
+    "fileCount": 2,
+    "filenames": [
+     "knowledge-bundle-part-01.md",
+     "knowledge-bundle-part-02.md"
+    ],
+    "outputContains": [
+     "# NotebookLM Source Pack (Part 1 of 2)"
+    ]
+   }
+  },
+  {
+   "name": "Pro OpenAI JSONL emits one valid JSON object per note",
+   "args": [
+    {
+     "notes": [
+      {
+       "path": "KB/One.md",
+       "basename": "One",
+       "folder": "KB",
+       "content": "Line 1\nLine 2"
+      },
+      {
+       "path": "KB/Two.md",
+       "basename": "Two",
+       "folder": "KB",
+       "content": "Second doc"
+      }
+     ],
+     "sourceMode": "folder",
+     "sourceValue": "KB",
+     "format": "openai-jsonl",
+     "isPro": true
+    }
+   ],
+   "expected": {
+    "includedPaths": [
+     "KB/One.md",
+     "KB/Two.md"
+    ],
+    "fileCount": 1,
+    "filenames": [
+     "knowledge-bundle.jsonl"
+    ],
+    "outputContains": [
+     "\"id\":\"doc-0001\"",
+     "\"path\":\"KB/One.md\"",
+     "\"id\":\"doc-0002\"",
+     "\\nLine 2"
+    ]
+   }
+  },
+  {
+   "name": "Pro secret scrubbing redacts API keys, GitHub tokens, AWS keys, and emails",
+   "args": [
+    {
+     "notes": [
+      {
+       "path": "Ops/Secrets.md",
+       "basename": "Secrets",
+       "folder": "Ops",
+       "content": "Key sk-ant-1234567890abcdef and ghp_1234567890abcdefghij1234 and AKIAIOSFODNN7EXAMPLE and ops@example.com."
+      }
+     ],
+     "sourceMode": "folder",
+     "sourceValue": "Ops",
+     "format": "markdown",
+     "scrubSecrets": true,
+     "scrubEmails": true,
+     "isPro": true
+    }
+   ],
+   "expected": {
+    "redactionCount": 4,
+    "outputContains": [
+     "[REDACTED:API_KEY]",
+     "[REDACTED:GITHUB_TOKEN]",
+     "[REDACTED:AWS_KEY]",
+     "[REDACTED:EMAIL]"
+    ],
+    "outputNotContains": [
+     "sk-ant-1234567890abcdef",
+     "ghp_1234567890abcdefghij1234",
+     "AKIAIOSFODNN7EXAMPLE",
+     "ops@example.com"
+    ]
+   }
+  },
+  {
+   "name": "Pro secret scrubbing applies custom regex rules and reports invalid regex safely",
+   "args": [
+    {
+     "notes": [
+      {
+       "path": "Ops/Custom.md",
+       "basename": "Custom",
+       "folder": "Ops",
+       "content": "Ticket ACME-99412 is open."
+      }
+     ],
+     "sourceMode": "folder",
+     "sourceValue": "Ops",
+     "format": "markdown",
+     "scrubSecrets": true,
+     "customScrubRules": [
+      {
+       "label": "TICKET",
+       "pattern": "ACME-[0-9]{5}"
+      },
+      {
+       "label": "BROKEN",
+       "pattern": "[unclosed"
+      }
+     ],
+     "isPro": true
+    }
+   ],
+   "expected": {
+    "redactionCount": 1,
+    "invalidCustomRules": [
+     "[unclosed"
+    ],
+    "outputContains": [
+     "[REDACTED:TICKET]"
+    ],
+    "outputNotContains": [
+     "ACME-99412"
+    ]
+   }
+  },
+  {
+   "name": "Pro deterministic manifest includes schemaVersion, packSha256, and per-note hashes",
+   "args": [
+    {
+     "notes": [
+      {
+       "path": "KB/Note.md",
+       "basename": "Note",
+       "folder": "KB",
+       "content": "Deterministic body."
+      }
+     ],
+     "sourceMode": "folder",
+     "sourceValue": "KB",
+     "format": "markdown",
+     "includeManifest": true,
+     "isPro": true
+    }
+   ],
+   "expected": {
+    "hasManifest": true,
+    "includedPaths": [
+     "KB/Note.md"
+    ]
+   }
+  },
+  {
+   "name": "empty source selection produces clean empty Markdown bundle without crashing",
+   "args": [
+    {
+     "notes": [
+      {
+       "path": "Other/Note.md",
+       "basename": "Note",
+       "folder": "Other",
+       "content": "Other body."
+      }
+     ],
+     "sourceMode": "folder",
+     "sourceValue": "MissingFolder",
+     "format": "markdown",
+     "isPro": false
+    }
+   ],
+   "expected": {
+    "includedPaths": [],
+    "fileCount": 1,
+    "outputContains": [
+     "No notes matched the selected source."
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,107 @@
+.ake-modal {
+	max-width: 780px;
+	width: 92vw;
+}
+
+.ake-loading {
+	color: var(--text-muted);
+	margin: var(--size-4-4) 0;
+}
+
+.ake-controls-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--size-4-3);
+	margin-bottom: var(--size-4-3);
+}
+
+.ake-field {
+	display: flex;
+	flex-direction: column;
+	gap: var(--size-2-2);
+}
+
+.ake-label {
+	font-size: var(--font-ui-small);
+	font-weight: var(--font-medium);
+	color: var(--text-muted);
+}
+
+.ake-toggles-row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--size-4-3);
+	margin-bottom: var(--size-4-3);
+}
+
+.ake-checkbox-label {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--size-2-2);
+	font-size: var(--font-ui-small);
+	cursor: pointer;
+}
+
+.ake-split-row {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--size-4-3);
+	margin-bottom: var(--size-4-3);
+}
+
+.ake-profiles-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--size-2-3);
+	margin-bottom: var(--size-4-3);
+}
+
+.ake-profile-select,
+.ake-profile-name-input {
+	flex: 1 1 180px;
+}
+
+.ake-metrics {
+	font-size: var(--font-ui-small);
+	font-weight: var(--font-medium);
+	color: var(--text-normal);
+	background-color: var(--background-secondary);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-s);
+	padding: var(--size-2-3) var(--size-4-3);
+	margin-bottom: var(--size-4-3);
+}
+
+.ake-preview {
+	width: 100%;
+	min-height: 240px;
+	font-family: var(--font-monospace);
+	font-size: var(--font-ui-smaller);
+	line-height: 1.45;
+	resize: vertical;
+	margin-bottom: var(--size-4-3);
+}
+
+.ake-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--size-2-3);
+	justify-content: flex-end;
+	margin-bottom: var(--size-4-3);
+}
+
+.ake-pro-card-wrap {
+	margin-top: var(--size-4-2);
+	padding: var(--size-4-3);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-m);
+	background-color: var(--background-secondary);
+}
+
+@media (width <= 600px) {
+	.ake-controls-grid,
+	.ake-split-row {
+		grid-template-columns: 1fr;
+	}
+}

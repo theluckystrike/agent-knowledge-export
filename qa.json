@@ -1,0 +1,36 @@
+[
+	{
+		"feature": "exporter-modal",
+		"caption": "The Agent knowledge exporter modal showing folder selection, live file and token estimates, and a Markdown Knowledge Bundle preview.",
+		"note": "Knowledge/MOC.md",
+		"commands": ["agent-knowledge-export:open-knowledge-exporter"],
+		"wait": 900,
+		"after": "document.querySelector('.modal .modal-close-button')?.click()"
+	},
+	{
+		"feature": "moc-inline",
+		"caption": "Switching source type to MOC note with 1-hop wikilink inlining enabled and code fences skipped.",
+		"note": "Knowledge/MOC.md",
+		"commands": ["agent-knowledge-export:open-knowledge-exporter"],
+		"eval": "const m = document.querySelector('.ake-source-mode-select'); if (m) { m.value = 'moc'; m.dispatchEvent(new Event('change', { bubbles: true })); } setTimeout(() => { const c = document.querySelector('.ake-toggle-inline'); if (c && !c.checked) { c.checked = true; c.dispatchEvent(new Event('change', { bubbles: true })); } }, 150);",
+		"wait": 900,
+		"after": "document.querySelector('.modal .modal-close-button')?.click()"
+	},
+	{
+		"feature": "what-pro",
+		"caption": "The What Pro adds window showing interactive demos for Anthropic XML, NotebookLM splitting, OpenAI JSONL, secret scrubbing, export profiles, and SHA-256 manifests.",
+		"note": "Knowledge/MOC.md",
+		"commands": ["agent-knowledge-export:what-pro-adds"],
+		"wait": 800,
+		"after": "document.querySelector('.modal .modal-close-button')?.click()"
+	},
+	{
+		"feature": "agent-knowledge-export",
+		"caption": "Opening Agent knowledge exporter, switching to MOC mode with 1-hop wikilink inlining, and inspecting What Pro adds.",
+		"frames": [
+			{ "note": "Knowledge/MOC.md", "commands": ["agent-knowledge-export:open-knowledge-exporter"], "hold": 1400 },
+			{ "note": "Knowledge/MOC.md", "eval": "const m = document.querySelector('.ake-source-mode-select'); if (m) { m.value = 'moc'; m.dispatchEvent(new Event('change', { bubbles: true })); }", "hold": 1400 },
+			{ "note": "Knowledge/MOC.md", "eval": "document.querySelector('.modal .modal-close-button')?.click()", "commands": ["agent-knowledge-export:what-pro-adds"], "hold": 1400 }
+		]
+	}
+]
