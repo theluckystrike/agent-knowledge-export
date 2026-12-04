@@ -4,7 +4,7 @@ Agent Knowledge Export compiles any vault folder, tag, or Map of Content (MOC) n
 
 <img src="https://raw.githubusercontent.com/theluckystrike/agent-knowledge-export/HEAD/docs/agent-knowledge-export.gif" alt="Opening Agent knowledge exporter, switching to MOC mode with 1-hop wikilink inlining, and inspecting What Pro adds" width="720">
 
-Payment is required for full access. Pro costs $15 one time or $5 a month: [Get Pro](https://notemods.com/pro/go?p=agent-knowledge-export&s=readme-top).
+Payment is required for full access. Pro costs $29 one time or $9 a month: [Get Pro](https://notemods.com/pro/go?p=agent-knowledge-export&s=readme-top).
 
 ## Quick start
 
@@ -83,7 +83,7 @@ The command "What Pro adds" shows each Pro feature with an interactive demo on s
 - Save and reuse named export profiles for recurring AI workflows.
 - Generate deterministic JSON manifests with per-file and overall SHA-256 content hashes.
 
-Sponsor $5 a month, or $15 once. When you have paid $15 in total, Pro stays on.
+Sponsor $9 a month, or $29 once. When you have paid $29 in total, Pro stays on.
 
 ## More tools from the same developer
 
@@ -101,7 +101,7 @@ Questions, bugs or plugin ideas? Talk to me and other Obsidian users in [Zovo Ch
 
 ## Payment, account and network
 
-The core features are free. Pro features need a GitHub Sponsors sponsorship of theluckystrike: $5 a month or more, or $15 once. A total payment of $15 meets the payment requirement for Pro without further payment. Sign-in and the checks below still apply. Your notes stay readable and editable with or without Pro.
+The core features are free. Pro features need a GitHub Sponsors sponsorship of theluckystrike: $9 a month or more, or $29 once. A total payment of $29 meets the payment requirement for Pro without further payment. Sign-in and the checks below still apply. Your notes stay readable and editable with or without Pro.
 
 [One payment turns on Pro in every NoteMods plugin](https://notemods.com/pro/).
 
